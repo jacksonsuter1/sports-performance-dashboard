@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sports Performance | Screenshot beta</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151e;color:#e8eef8;font:16px system-ui}main{max-width:900px;margin:auto;padding:20px}section{background:#1a2230;border:1px solid #354154;border-radius:14px;padding:16px;margin:16px 0}h1{font-size:26px;margin:6px 0}h2{font-size:19px}p,small{color:#b9c6d8}label{display:grid;gap:5px;font-size:14px;min-width:0}input,textarea,select,button{font:inherit;color:inherit;background:#111926;border:1px solid #57677d;border-radius:8px;padding:10px;width:100%;min-width:0}button{cursor:pointer;background:#274b74;min-height:44px;margin:5px 0}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a9d0ff}textarea{min-height:120px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}fieldset{border:1px solid #526075;border-radius:10px;margin:12px 0;padding:12px;min-width:0}legend{font-weight:700}#message{white-space:pre-wrap;color:#ffdc91}.check{display:flex;align-items:center;gap:10px}.check input{width:22px;height:22px;flex-shrink:0}.tag{color:#a9d0ff;font-size:13px;font-weight:700}details{margin:10px 0}summary{cursor:pointer}img{max-width:100%;max-height:250px}#previews{display:flex;gap:8px;flex-wrap:wrap}#previews img{max-width:120px} @media(max-width:380px){main{padding:10px}.grid{grid-template-columns:1fr}}
+</style><main><span class="tag">PRIVATE WORKFLOW · PHASE 1 BETA</span><h1>Screenshot import</h1><p>Review an already placed ticket. Images are processed in your browser; no sportsbook login or cloud write. One ticket per batch.</p>
+<section><h2>1. Add screenshots</h2><label>Overlapping screenshots of the same ticket<input id="images" type="file" accept="image/png,image/jpeg,image/webp" multiple></label><div id="previews"></div><button id="scan">Read screenshots</button><p id="progress" role="status"></p><details><summary>Review or paste recognized text</summary><textarea id="raw" placeholder="Paste text if image recognition is unavailable. Separate screenshots with a line containing ---"></textarea><button id="parse">Extract draft from text</button></details></section>
+<section><h2>2. Review ticket</h2><p>Fill missing fields and verify each selection against the original. Unknown odds stay blank.</p><form id="review"><div class="grid" id="fields"></div><h3 id="countLabel">Legs</h3><div id="legs"></div><button id="add" type="button">+ Add missing leg</button><p id="message" role="alert"></p><label>Latest tracker JSON backup (required to check duplicates)<input id="backup" type="file" accept=".json,application/json"></label><p id="backupStatus" role="status">No backup loaded.</p><label class="check"><input id="confirm" type="checkbox">I checked every field and leg against the original ticket.</label><button id="export" type="submit">Verify and download merged JSON</button></form></section>
+<section><h2>3. Import after verification</h2><p>The beta only creates a JSON file. It does not modify your tracker. Keep your original backup and review the new file before importing it.</p></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clean=s=>s.trim().replace(/^[^\p{L}\p{N}($+-]+/u,'').replace(/\s+/g,' ');
+const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9.]+/g,'');
+const number=s=>s===''||s==null?null:Number(s);
+const isOdds=n=>Number.isInteger(n)&&Math.abs(n)>=100;
+const oddsAt=s=>s.match(/([+-]\s*\d{3,5})\s*$/)?.[1].replace(/\s/g,'')??'';
+const timeAt=s=>s.match(/\d{1,2}:\d{2}\s*(?:AM|PM)\s*ET/i)?.[0]??'';
+const matchup=s=>{let t=timeAt(s);return s.replace(t,'').trim().split(/\s+@\s+/);};
+function parsePage(text){
+ const lines=text.split(/\r?\n/).map(clean).filter(Boolean), header=lines.find(x=>/\b\d+\s+leg\s+.*parlay/i.test(x))||'';
+ const count=header.match(/(\d+)\s+leg/i)?.[1]??'', odds=oddsAt(header),type=/same game/i.test(header)?'Same Game Parlay+':header?'Parlay':'';
+ const money=lines.findIndex(x=>/TOTAL WAGER\s+TOTAL PAYOUT/i.test(x)), amounts=(lines[money-1]||'').match(/\$[\d,]+\.\d{2}/g)||[];
+ const rows=[];let match=[],time='',pending=[],groupPrice='',inGroup=false;
+ function flush(m,t){for(const r of pending){r.time=t;if(m.length===2){if(r.market==='Total'){r.team=m[0];r.opponent=m[1];}else if(r.market==='Receptions'||r.market==='Player Prop'){r.opponent='';r.notes+=' Matchup: '+m.join(' @ ');}else{let chosen=m.find(x=>norm(r.team).includes(norm(x)));if(chosen){r.team=chosen;r.opponent=m.find(x=>x!==chosen)||'';}else r.notes+=' Matchup: '+m.join(' @ ');}}rows.push(r);}pending=[];}
+ for(let i=0;i<lines.length;i++){
+ const s=lines[i];if(/same game parlay/i.test(s)&&!/^\d+ leg/i.test(s)&&!/includes/i.test(s)){groupPrice=oddsAt(s);inGroup=true;continue;}
+ if(/\s@\s/.test(s)&&timeAt(s)){const m=matchup(s),t=timeAt(s);if(pending.length)flush(m,t);match=m;time=t;continue;}
+ const market=s.match(/(?:^|\s)(MONEYLINE|ALTERNATE TOTAL POINTS|TOTAL POINTS|ALTERNATE SPREAD|POINT SPREAD|[^-]+ - TOTAL RECEPTIONS|[^-]+ - (?:TOTAL )?(?:POINTS|REBOUNDS|ASSISTS|RUSHING YARDS|RECEIVING YARDS|PASSING YARDS))$/i);
+ if(!market||i===0)continue;
+ let prev=lines[i-1];if(!/[a-z]/i.test(prev))prev=lines[i-2]||'';
+ let price=oddsAt(prev), selection=prev.replace(/\s*[+-]\s*\d{3,5}\s*$/,'').replace(/^[A-Z]{1,2}\s+(?=[A-Z][a-z])/,'').replace(/^(?:Ke|ee)\s+/,'');
+ let kind=/MONEYLINE/i.test(s)?'Moneyline':/SPREAD/i.test(s)?'Spread':/TOTAL POINTS/i.test(s)&&!s.includes(' - ')?'Total':/RECEPTIONS/i.test(s)?'Receptions':'Player Prop';
+ let dir=kind==='Moneyline'?'Win':selection.match(/\b(Over|Under)\b/i)?.[1]||'',line=selection.match(/\(?([+-]?\d+(?:\.\d+)?)\)?\s*$/)?.[1]||'';
+ if(kind==='Moneyline')line='';else selection=selection.replace(/\s*\b(?:Over|Under)\b.*$/i,'').replace(/\s*\([+-]?\d+(?:\.\d+)?\)\s*$/,'');
+ let r={team:selection,opponent:'',market:kind,direction:dir,line,odds:price,time:'',notes:inGroup&&!price?'Same-game component; individual price not shown. '+(groupPrice?'Combined price '+groupPrice:''):''};
+ if(inGroup&&!price&&match.length===2){pending.push(r);flush(match,time);}else{inGroup=false;pending.push(r);}
+ }
+ if(pending.length)flush(match,time);
+ return {count,odds,type,wager:amounts[0]?.replace(/[$,]/g,'')||'',potential:amounts[1]?.replace(/[$,]/g,'')||'',boost:text.match(/(?:PROFIT BOOST[^\n]*?)(\d+)%/i)?.[1]||'',rows};
+}
+function mergePages(pages){
+ let draft={rows:[]},warnings=[],seen=new Map();
+ for(const p of pages){for(const k of ['count','odds','type','wager','potential','boost'])if(p[k]){if(draft[k]&&draft[k]!==p[k])warnings.push('Conflicting '+k+' across screenshots; use only one ticket per batch.');else draft[k]=p[k];}
+ for(const r of p.rows){let key=[r.team,r.market,r.direction,r.line].map(norm).join('|');let old=seen.get(key);if(old){for(const k of ['opponent','odds','time','notes'])if(!old[k]&&r[k])old[k]=r[k];else if(old[k]&&r[k]&&old[k]!==r[k])warnings.push('Conflicting '+k+' for '+r.team);}else{seen.set(key,r);draft.rows.push(r);}}}
+ if(Number(draft.count)!==draft.rows.length)warnings.push('Expected and detected leg counts differ. Add or correct missing legs.');
+ return {draft,warnings};
+}
+const fields=[['date','Placed date','date'],['book','Sportsbook','text'],['league','Default league','text'],['type','Ticket type','text'],['count','Expected legs','number'],['odds','Final American odds','number'],['base','Base odds (optional)','number'],['boost','Boost % (optional)','number'],['wager','Wager ($)','number'],['potential','Total payout ($)','number']];
+const legFields=[['team','Selection','text'],['opponent','Opponent / second team','text'],['league','League','text'],['market','Market','text'],['direction','Direction','text'],['line','Line (optional)','number'],['odds','Odds (optional)','number'],['date','Event date','date'],['time','Start time (optional)','text'],['notes','Notes','text']];
+function field(parent,[key,label,type],value='',required=false){const l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.type=type;i.dataset.key=key;i.value=value??'';i.required=required;if(type==='number')i.step='any';l.append(i);parent.append(l);return i;}
+function get(parent){return Object.fromEntries([...parent.querySelectorAll('input[data-key]')].map(i=>[i.dataset.key,i.value.trim()]));}
+function renumber(){[...$('legs').children].forEach((x,i)=>x.querySelector('legend').textContent='Leg '+(i+1));$('countLabel').textContent='Legs · '+$('legs').children.length+' detected';$('confirm').checked=false;}
+function addLeg(r={}){const f=document.createElement('fieldset'),legend=document.createElement('legend'),grid=document.createElement('div');grid.className='grid';f.append(legend,grid);for(const spec of legFields)field(grid,spec,r[spec[0]]??'', ['team','market'].includes(spec[0]));const b=document.createElement('button');b.type='button';b.textContent='Remove leg';b.onclick=()=>{f.remove();renumber();};f.append(b);$('legs').append(f);renumber();}
+function render(d={}){$('fields').replaceChildren();$('legs').replaceChildren();for(const f of fields)field($('fields'),f,d[f[0]]??'',!['boost','base'].includes(f[0]));for(const r of d.rows||[])addLeg(r);renumber();}
+function extract(){const {draft,warnings}=mergePages($('raw').value.split(/^---\s*$/m).map(parsePage));conflictingBatch=warnings.some(x=>x.startsWith('Conflicting')&&x.includes('across screenshots'));render(draft);$('message').textContent=warnings.join('\n')||'Draft extracted. Verify every field, including missing prices.';}
+let backup=null, conflictingBatch=false;
+function signature(rows){return rows.map(r=>[r.league,r.team,r.market,r.direction,r.line].map(norm).join('|')).sort().join('~');}
+function validateBackup(b){if(!b||!Array.isArray(b.bets)||!Array.isArray(b.legs))throw Error('Backup must contain bets and legs.');const ids=new Set(b.bets.map(x=>x.id));if(ids.size!==b.bets.length||new Set(b.legs.map(x=>x.id)).size!==b.legs.length||b.legs.some(x=>!ids.has(x.bet)))throw Error('Backup has duplicate IDs or orphan legs.');return b;}
+function build(f,rows,prior){
+ if(!prior)throw Error('Load your latest tracker backup first.');
+ if(!f.date||!f.book||!f.league||!f.type||!isOdds(number(f.odds))||!(number(f.wager)>0)||!(number(f.potential)>=number(f.wager))||!Number.isInteger(number(f.count))||number(f.count)!==rows.length||!rows.length)throw Error('Check required fields, amounts and exact leg count.');
+ if(f.base&&!isOdds(number(f.base))||f.boost&&(number(f.boost)<0||number(f.boost)>1000))throw Error('Check optional base odds and boost.');
+ const id='OCR-'+crypto.randomUUID(),legs=rows.map((r,i)=>{if(!r.team||!r.market||r.odds&&!isOdds(number(r.odds))||r.line&&!Number.isFinite(number(r.line)))throw Error('Check leg '+(i+1));return {...r,id:id+'-'+(i+1),bet:id,date:r.date||f.date,league:(r.league||f.league).toUpperCase(),line:number(r.line),odds:number(r.odds),closing:null,result:'Open',score1:null,score2:null};});
+ if(new Set(legs.map(r=>signature([r]))).size!==legs.length)throw Error('Repeated leg detected. Review overlapping screenshots.');
+ if(prior.bets.some(b=>b.date===f.date&&norm(b.book)===norm(f.book)&&Number(b.wager)===number(f.wager)&&(signature(prior.legs.filter(l=>l.bet===b.id))===signature(legs)||Number(b.odds)===number(f.odds)&&Number(b.potential)===number(f.potential))))throw Error('Possible duplicate ticket in backup. Review existing records instead.');
+ const leagues=[...new Set(legs.map(l=>l.league))];
+ const ticket={id,date:f.date,group:leagues.length===1?leagues[0]:'Mixed',book:f.book,type:f.type,count:legs.length,base:number(f.base),boost:f.boost?number(f.boost)/100:null,odds:number(f.odds),wager:number(f.wager),potential:number(f.potential),returned:null,status:'Open',notes:'User verified screenshot import',source:'Screenshot beta'};
+ return {...prior,bets:[...prior.bets,ticket],legs:[...prior.legs,...legs]};
+}
+$('parse').onclick=extract;$('add').onclick=()=>addLeg();$('review').addEventListener('input',e=>{if(e.target!==$('confirm'))$('confirm').checked=false;});
+$('backup').onchange=async()=>{backup=null;$('confirm').checked=false;try{const f=$('backup').files[0];if(!f||f.size>25e6)throw Error('Choose a JSON backup under 25 MB.');backup=validateBackup(JSON.parse(await f.text()));$('backupStatus').textContent=backup.bets.length+' tickets and '+backup.legs.length+' legs loaded locally.';}catch(e){$('backupStatus').textContent=e.message;}};
+let urls=[];$('images').onchange=()=>{urls.forEach(URL.revokeObjectURL);urls=[];$('previews').replaceChildren();$('confirm').checked=false;for(const f of [...$('images').files].slice(0,12)){const img=document.createElement('img');img.alt=f.name;img.src=URL.createObjectURL(f);urls.push(img.src);$('previews').append(img);}};
+async function loadOCR(){if(window.Tesseract)return;await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(Error('OCR library unavailable. Paste recognized text instead.'));document.head.append(s);});}
+$('scan').onclick=async()=>{const files=[...$('images').files];if(!files.length||files.length>12||files.some(f=>f.size>15e6)){ $('progress').textContent='Choose 1–12 images, each under 15 MB.';return;}let worker;const btn=$('scan');btn.disabled=true;$('confirm').checked=false;try{$('progress').textContent='Loading OCR engine…';await loadOCR();worker=await Tesseract.createWorker('eng',1,{logger:m=>{$('progress').textContent=m.status+' '+Math.round((m.progress||0)*100)+'%';}});let texts=[];for(const f of files){const result=await worker.recognize(f);texts.push(result.data.text);}$('raw').value=texts.join('\n---\n');extract();$('progress').textContent='Recognition complete. Review all fields.';}catch(e){$('progress').textContent=e.message+' Open the text fallback to continue.';}finally{if(worker)await worker.terminate().catch(()=>{});btn.disabled=false;}};
+$('review').onsubmit=e=>{e.preventDefault();try{if(conflictingBatch)throw Error('Conflicting ticket headers. Separate screenshots into one ticket per batch and extract again.');if(!$('confirm').checked)throw Error('Confirm that you reviewed the original ticket.');let next=build(get($('fields')),[...$('legs').children].map(get),backup);const blob=new Blob([JSON.stringify(next,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Sports_Tickets_Screenshot_Reviewed.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);backup=next;$('confirm').checked=false;$('message').textContent='Merged JSON generated locally: '+next.bets.length+' tickets, '+next.legs.length+' legs. Production unchanged.';}catch(err){$('message').textContent=err.message;}};
+render();
+</script></html>
