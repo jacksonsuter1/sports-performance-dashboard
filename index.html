@@ -19,7 +19,7 @@
 header{background:#152131;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 main{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
 .card,.panel,.ticket{border-radius:12px}.card{border-top:2px solid #536d89}.value{overflow-wrap:anywhere}
-.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}
 .nav button{white-space:normal;padding:9px 6px;min-width:0}.nav button[aria-current=true]{box-shadow:inset 0 -3px var(--accent)}
 .ticket summary{min-height:44px}.ticket-head,.leg>div:first-child,.barrow>b{overflow-wrap:anywhere;min-width:0}
 .leg button{min-height:44px!important}.barrow{grid-template-columns:minmax(64px,1fr) minmax(48px,2fr) auto}
@@ -43,7 +43,7 @@ dialog::backdrop{background:#050b14bd}dialog{max-height:90%;overflow:auto}
 .filter-count{font-size:11px;color:var(--accent);font-variant-numeric:tabular-nums}
 #filterPanel{margin-top:4px;margin-bottom:12px}.inline-alert{padding:10px 12px;margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px;overflow-wrap:anywhere}
 #overview>.section-title:first-child,#tickets>.section-title:first-child,#legs>.section-title:first-child{margin-top:4px}
-@media(max-width:760px){header{padding-top:12px;padding-bottom:8px}.brand img{width:34px;height:34px}.brand h1{font-size:clamp(16px,5vw,21px);letter-spacing:-.55px}.eyebrow{font-size:9px;letter-spacing:1px}.nav{margin-top:10px}.nav button{padding:5px 4px;font-size:13px;min-height:44px}.nav button:last-child{white-space:nowrap}main{padding-top:10px}.compact-tools{margin-bottom:4px}.section-title h2{font-size:18px}}
+@media(max-width:760px){header{padding-top:12px;padding-bottom:8px}.brand img{width:34px;height:34px}.brand h1{font-size:clamp(16px,5vw,21px);letter-spacing:-.55px}.eyebrow{font-size:9px;letter-spacing:1px}.nav{margin-top:10px}.nav button{padding:5px 4px;font-size:13px;min-height:44px}.nav button:last-child{white-space:normal}main{padding-top:10px}.compact-tools{margin-bottom:4px}.section-title h2{font-size:18px}}
 @media(max-width:340px){.nav button{font-size:12px}.brand h1{font-size:16px}}
 /* Emergency manual entry: only exposed through account data options. */
 #manualOptions summary{padding:8px 4px;color:var(--muted);cursor:pointer;font-size:13px;min-height:36px}
@@ -57,14 +57,52 @@ dialog::backdrop{background:#050b14bd}dialog{max-height:90%;overflow:auto}
 .manual-leg .wide{grid-column:1/-1}
 .manual-leg button{width:100%;font-size:13px}
 @media(max-width:380px){.manual-grid{grid-template-columns:1fr}}
+
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Open-ticket monitoring: recorded outcomes, not a sportsbook score feed. */
+.open-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.open-heading h2{font-size:20px}
+.open-sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.open-sync::before{content:"";width:8px;height:8px;background:var(--accent);border-radius:50%;flex:none}
+.open-notice{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5}
+.open-kpis .card{border-top-color:#536d89}.open-kpis .card:first-child{border-top-color:var(--gold)}
+.open-chart{margin-top:12px}.open-chart .panel h3{margin-bottom:8px}
+.progress-track{height:12px;border-radius:5px;overflow:hidden;display:flex;background:#314158;margin:9px 0}
+.progress-track i{height:100%;display:block}.progress-neutral{background:#8c9cb0}.progress-missing{background:#53647b}
+.progress-text{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress-text b{color:var(--text);font-weight:700}
+.open-ticket summary{align-items:flex-start}.open-ticket .ticket-money{min-width:82px}
+.open-ticket .ticket-head h3{margin:2px 0 4px;font-size:15px}
+.open-ticket .ticket-progress{margin-top:12px}.open-ticket .ticket-info{grid-template-columns:repeat(3,minmax(0,1fr))}
+.open-ticket .ticket-info b{overflow-wrap:anywhere}
+.open-ticket .ticket-info small{display:block}
+.open-ticket .selection-heading{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.open-ticket .ticket-summary-status{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.open-ticket .ticket-summary-status strong{color:var(--text)}
+.open-row-chart{display:grid;grid-template-columns:minmax(0,1fr) minmax(56px,1.5fr) auto;align-items:center;gap:8px;margin:13px 0;font-size:13px}
+.open-row-chart b{overflow-wrap:anywhere}.open-row-chart .bar i{background:var(--accent)}
+.open-summary-payout{font-size:17px;color:var(--text);font-variant-numeric:tabular-nums}
+#openBets .data-tools{align-items:center}#openBets .data-tools input{width:100%;min-width:0}
+#openBets .data-tools select{min-width:0}
+#openBets .empty{padding:28px 12px}
+@media(max-width:760px){.open-ticket .ticket-info{grid-template-columns:repeat(2,minmax(0,1fr))}.open-heading h2{font-size:18px}.open-summary-payout{font-size:15px}#openBets .data-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#openBets .data-tools select{grid-column:1/-1}}
+@media(max-width:340px){.nav button{font-size:11px;padding:5px 2px}.open-ticket .ticket-money{min-width:64px}.open-ticket .ticket-info{gap:7px}.progress-text{gap:4px 9px}}
 </style>
 </head>
 <body><a class="skip" href="#main">Skip to dashboard</a>
-<header><div class="shell"><div class="top"><div class="brand"><img src="icon.svg" alt=""><div><div class="eyebrow">Personal analytics</div><h1>Sports Performance</h1></div></div><div class="header-tools"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Account and data options" aria-expanded="false" aria-controls="accountPanel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="account-panel" id="accountPanel" hidden><div class="source"><strong id="source">Private dashboard</strong><span id="msg">Sign in to access your synchronized records.</span></div><button type="button" id="import" hidden>Import records</button><button type="button" id="backup" hidden>Export backup</button><details id="manualOptions" hidden><summary>Emergency tools</summary><button type="button" id="manualAdd">Record a bet manually</button></details><button type="button" id="logout" hidden>Sign out</button><input hidden id="file" type="file" accept=".xlsx,.json,application/json"></div></div></div><nav class="nav" aria-label="Dashboard sections" hidden><button data-tab="overview" aria-current="true">Overview</button><button data-tab="tickets" aria-current="false">Tickets</button><button data-tab="legs" aria-current="false">Individual legs</button></nav></div></header>
+<header><div class="shell"><div class="top"><div class="brand"><img src="icon.svg" alt=""><div><div class="eyebrow">Personal analytics</div><h1>Sports Performance</h1></div></div><div class="header-tools"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Account and data options" aria-expanded="false" aria-controls="accountPanel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="account-panel" id="accountPanel" hidden><div class="source"><strong id="source">Private dashboard</strong><span id="msg">Sign in to access your synchronized records.</span></div><button type="button" id="import" hidden>Import records</button><button type="button" id="backup" hidden>Export backup</button><details id="manualOptions" hidden><summary>Emergency tools</summary><button type="button" id="manualAdd">Record a bet manually</button></details><button type="button" id="logout" hidden>Sign out</button><input hidden id="file" type="file" accept=".xlsx,.json,application/json"></div></div></div><nav class="nav" aria-label="Dashboard sections" hidden><button data-tab="overview" aria-current="true">Overview</button><button data-tab="openBets" aria-current="false">Open bets <span id="openNavCount"></span></button><button data-tab="tickets" aria-current="false">Tickets</button><button data-tab="legs" aria-current="false">Individual legs</button></nav></div></header>
 <main class="shell" id="main" tabindex="-1"><div id="inlineAlert" class="inline-alert" role="status" aria-live="polite" hidden></div>
 <div id="empty" class="panel empty"><h2 id="emptyTitle">Sign in to your dashboard</h2><p class="muted" id="emptyText">Only the authorized owner can access the private records.</p><button class="primary" id="signin">Sign in with Google</button><button class="primary" id="import2" hidden>Choose Excel or JSON</button><p class="notice">Records synchronize across signed-in devices. The public repository contains code only.</p></div>
 <div id="workspace" hidden><div class="compact-tools"><button type="button" id="filterToggle" aria-expanded="false" aria-controls="filterPanel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg> Filters <span class="filter-count" id="filterCount"></span><span aria-hidden="true" id="filterChevron">⌄</span></button></div><div class="filters" id="filterPanel" hidden><label class="muted" for="period">Period</label><select id="period"><option value="all">All dates</option><option value="7">7 days through latest record</option><option value="30">30 days through latest record</option><option value="today">Latest recorded day</option></select><label class="muted" for="group">Ticket group</label><select id="group"><option value="all">All groups</option></select></div>
 <section id="overview"><div class="section-title"><h2>Settled performance</h2><small id="scope"></small></div><div id="kpis" class="kpis"></div><div class="section-title"><h2>Open exposure</h2></div><div id="exposure" class="kpis"></div><div class="split"><div class="panel"><h3>Leg outcomes by league</h3><div id="league"></div><div class="legend"><span style="--c:var(--green)">Won</span><span style="--c:var(--red)">Lost</span><span style="--c:var(--gold)">Open</span></div></div><div class="panel"><h3>Leg outcomes by market</h3><div id="market"></div><div class="legend"><span style="--c:var(--green)">Won</span><span style="--c:var(--red)">Lost</span><span style="--c:var(--gold)">Open</span></div></div></div><div class="split"><div class="panel"><h3>Daily realized net profit</h3><div class="trend" id="trend"></div><p class="notice">Grouped by ticket placement date. Voids excluded.</p></div><div class="panel"><h3>Ticket record</h3><div id="records"></div><p class="notice">Cash-outs and pushes have their own status and are excluded from win-rate denominators.</p></div></div><p class="notice">Historical results are not evidence of future profitability. Mixed tickets are not allocated across individual sports.</p></section>
+<section id="openBets" hidden aria-labelledby="openTitle">
+<div class="open-heading"><h2 id="openTitle">Open bets</h2><span class="open-sync" id="openSync" role="status" aria-live="polite">Recorded data</span></div>
+<p class="open-notice">Pending tickets and recorded leg outcomes. Updates sync from your tracker; live scores and automatic grading are not connected. Global filters apply.</p>
+<div class="kpis open-kpis" id="openKpis"></div>
+<div class="section-title"><h2>Active tickets</h2><small id="openCount" role="status" aria-live="polite"></small></div>
+<div class="data-tools"><label class="visually-hidden" for="openSearch">Search open tickets</label><input class="search" id="openSearch" type="search" placeholder="Search selection or ticket"><label class="visually-hidden" for="openSort">Sort open tickets</label><select id="openSort"><option value="recent">Newest first</option><option value="stake">Wager: highest first</option><option value="payout">Potential return: highest first</option><option value="review">Needs review first</option></select></div>
+<div id="openList"></div><div class="split open-chart"><div class="panel"><h3>Leg settlement progress</h3><div id="openProgress"></div><p class="notice">Outcomes reflect recorded results, not a forecast.</p></div><div class="panel"><h3>Wager by ticket</h3><div id="openExposureChart"></div><p class="notice">Stake on each open ticket, counted once.</p></div></div>
+</section>
 <section id="tickets" hidden><div class="section-title"><h2>Ticket history</h2><small id="ticketsCount" aria-live="polite"></small></div><div class="data-tools"><select id="ticketStatus" aria-label="Ticket status"><option value="all">All statuses</option><option>Open</option><option>Won</option><option>Lost</option><option>Void</option><option>Push</option><option>Cashed Out</option></select><input class="search" id="ticketSearch" type="search" placeholder="Search ticket or team" aria-label="Search tickets"></div><div id="ticketList"></div></section>
 <section id="legs" hidden><div class="section-title"><h2>Individual selections</h2><small id="legsCount" aria-live="polite"></small></div><div class="data-tools"><select id="legLeague" aria-label="League"><option value="all">All leagues</option></select><select id="legStatus" aria-label="Leg status"><option value="all">All outcomes</option><option>Open</option><option>Won</option><option>Lost</option><option>Void</option><option>Push</option></select><input class="search" id="legSearch" type="search" placeholder="Search team or market" aria-label="Search legs"></div><div class="panel" id="legList"></div></section></div>
 </main>
@@ -98,7 +136,7 @@ const settled=b=>['Won','Lost','Push','Cashed Out'].includes(b.status)&&b.wager!
 const profit=b=>settled(b)?b.returned-b.wager:null;
 function aggregate(bets,legs){
  const s=bets.filter(settled),open=bets.filter(b=>b.status==='Open'),w= sum(s,b=>b.wager),r=sum(s,b=>b.returned),bw=bets.filter(b=>b.status==='Won').length,bl=bets.filter(b=>b.status==='Lost').length,lw=legs.filter(l=>l.result==='Won').length,ll=legs.filter(l=>l.result==='Lost').length;
- return {w,r,p:r-w,roi:rate(r-w,w),bw,bl,lw,ll,br:rate(bw,bw+bl),lr:rate(lw,lw+ll),exposure:sum(open,b=>b.wager),potential:sum(open,b=>b.potential),open:open.length,openLegs:legs.filter(l=>l.result==='Open').length,voids:bets.filter(b=>b.status==='Void').length};
+ return {w,r,p:r-w,roi:rate(r-w,w),bw,bl,lw,ll,br:rate(bw,bw+bl),lr:rate(lw,lw+ll),exposure:sum(open,b=>b.wager),potential:sum(open,b=>b.potential),open:open.length,openLegs:legs.filter(l=>l.result==='Open'&&open.some(b=>b.id===l.bet)).length,voids:bets.filter(b=>b.status==='Void').length};
 }
 // Parse the ZIP central directory and inflate only required XML parts locally.
 async function unzip(buffer){
@@ -145,7 +183,49 @@ function card(l,v,s='',c=''){return '<div class="card"><div class="label">'+esc(
 function pill(s){return '<span class="pill '+esc(s)+'">'+esc(s||'Unspecified')+'</span>'}
 function bars(legs,key){const groups=[...new Set(legs.map(l=>l[key]))].sort();if(!groups.length)return '<p class="muted">No records.</p>';return groups.map(g=>{const a=legs.filter(l=>l[key]===g),w=a.filter(l=>l.result==='Won').length,l=a.filter(l=>l.result==='Lost').length,o=a.filter(l=>l.result==='Open').length,t=w+l+o;return '<div class="barrow"><b>'+esc(g)+'</b><div class="bar" aria-label="'+w+' won, '+l+' lost, '+o+' open">'+[['win',w],['loss',l],['open',o]].map(([c,n])=>'<i class="'+c+'" style="width:'+(t?100*n/t:0)+'%"></i>').join('')+'</div><small>'+w+'W '+l+'L '+o+'O</small></div>'}).join('')}
 function legRow(l){return '<div class="leg"><div><div class="name">'+esc(l.team)+(l.line!==null?' '+esc(l.line>0&&l.market==='Spread'?'+'+l.line:l.line):'')+'</div><small>'+esc(l.league)+' · '+esc(l.market)+' · '+esc(l.direction)+' · vs '+esc(l.opponent||'—')+'</small><br><small>'+esc(l.date)+' '+esc(l.time??'')+(l.score1!==null&&l.score2!==null?' · '+l.score1+'–'+l.score2:'')+'</small>'+(l.notes?'<p class="notice">'+esc(l.notes)+'</p>':'')+'</div><div class="right"><b>'+odd(l.odds)+'</b><br>'+pill(l.result)+'<br><button type="button" data-edit-leg="'+esc(l.id)+'" style="margin-top:7px;padding:4px 10px;min-height:34px">Edit</button></div></div>'}
-function render(){if(!data)return;const active=Number($('period').value!=='all')+Number($('group').value!=='all');$('filterCount').textContent=active?'· '+active+' active':'';const {bets,legs}=subset(),m=aggregate(bets,legs);$('scope').textContent=bets.length+' records';$('kpis').innerHTML=card('Net profit',fmt(m.p),'Settled tickets only',m.p>=0?'positive':'negative')+card('Settled ROI',pct(m.roi),fmt(m.w)+' settled wagered',m.roi===null?'':m.roi>=0?'positive':'negative')+card('Ticket win rate',pct(m.br),m.bw+' won · '+m.bl+' lost')+card('Leg win rate',pct(m.lr),m.lw+' won · '+m.ll+' lost');
+// All open metrics are derived from recorded ticket and leg IDs; no odds or scores are inferred.
+function openMetrics(bets,legs){
+ const active=bets.filter(b=>b.status==='Open'),ids=new Set(active.map(b=>b.id)),related=legs.filter(l=>ids.has(l.bet));
+ const progress={won:0,lost:0,pending:0,other:0,missing:0};
+ const byTicket=new Map(active.map(b=>[b.id,[]]));
+ for(const l of related)byTicket.get(l.bet).push(l);
+ const rows=active.map(b=>{
+  const selections=byTicket.get(b.id),p={won:0,lost:0,pending:0,other:0,missing:Math.max(0,(b.count??selections.length)-selections.length)};
+  for(const l of selections){const key=l.result==='Won'?'won':l.result==='Lost'?'lost':l.result==='Open'?'pending':'other';p[key]++}
+  for(const key of Object.keys(p))progress[key]+=p[key];
+  return {b,selections,p,total:Object.values(p).reduce((a,v)=>a+v,0),review:p.lost>0||(p.pending===0&&p.missing===0&&selections.length>0)};
+ });
+ const stake=sum(active,b=>b.wager),known=active.filter(b=>num(b.potential)!==null),potential=sum(known,b=>b.potential);
+ return {rows,progress,stake,potential,known:known.length,net:potential-sum(known,b=>b.wager),review:rows.filter(r=>r.review).length};
+}
+function progressMarkup(p){
+ const parts=[['Won',p.won,'win'],['Lost',p.lost,'loss'],['Pending',p.pending,'open'],['Other',p.other,'progress-neutral'],['Missing',p.missing,'progress-missing']],total=parts.reduce((a,x)=>a+x[1],0);
+ return '<div class="progress-track" aria-hidden="true">'+parts.map(([n,v,c])=>'<i class="'+c+'" style="width:'+(total?100*v/total:0)+'%"></i>').join('')+'</div><div class="progress-text">'+parts.filter(([n,v])=>v||['Won','Lost','Pending'].includes(n)).map(([n,v])=>'<span><b>'+v+'</b> '+n+'</span>').join('')+'</div>';
+}
+function renderOpen(bets,legs){
+ const m=openMetrics(bets,legs),total=m.rows.length,unknown=total-m.known;
+ $('openNavCount').textContent='('+data.bets.filter(b=>b.status==='Open').length+')';
+ $('openKpis').innerHTML=card('Open wagers',fmt(m.stake),total+' open ticket'+(total===1?'':'s'),'pending')+
+  card('Original potential return',unknown&&m.known===0?'—':fmt(m.potential),unknown?unknown+' payout(s) unknown':'Quoted at placement; not realized')+
+  card('Original potential net',unknown&&m.known===0?'—':fmt(m.net),unknown?'Known payouts less their stakes':'Quoted return less stake')+
+  card('Pending legs',String(m.progress.pending),m.review+' ticket'+(m.review===1?'':'s')+' need settlement review');
+ $('openProgress').innerHTML=total?progressMarkup(m.progress):'<p class="muted">No open tickets in this filter.</p>';
+ const max=Math.max(1,...m.rows.map(r=>r.b.wager??0));
+ $('openExposureChart').innerHTML=total?m.rows.slice().sort((a,b)=>b.b.wager-a.b.wager).map(({b})=>'<div class="open-row-chart"><b>'+esc(b.id)+'</b><div class="bar" aria-hidden="true"><i style="width:'+(100*(b.wager??0)/max)+'%"></i></div><b>'+fmt(b.wager)+'</b></div>').join(''):'<p class="muted">No open exposure.</p>';
+ const prior=new Map(Array.from(document.querySelectorAll('#openList details'),e=>[e.dataset.id,e.open]));
+ const q=$('openSearch').value.trim().toLowerCase(),sort=$('openSort').value;
+ const rows=m.rows.filter(({b,selections})=>!q||[b.id,b.group,b.book,...selections.map(l=>l.team+' '+l.opponent+' '+l.market)].join(' ').toLowerCase().includes(q)).sort((a,b)=>{
+  const recent=b.b.date.localeCompare(a.b.date)||b.b.id.localeCompare(a.b.id);
+  return sort==='stake'?(b.b.wager-a.b.wager||recent):sort==='payout'?((b.b.potential??-1)-(a.b.potential??-1)||recent):sort==='review'?(Number(b.review)-Number(a.review)||recent):recent;
+ });
+ $('openCount').textContent=rows.length+' of '+total+' open';
+ $('openList').innerHTML=rows.map(({b,selections,p,total:legTotal,review})=>{
+  const open=prior.has(b.id)?prior.get(b.id):false,done=p.won+p.lost+p.other;
+  const state=p.lost?'Recorded losing leg — review':review?'All recorded legs resolved — review':p.missing?'Incomplete leg records':p.pending?'Awaiting results':'No legs recorded';
+  return '<details class="ticket open-ticket" data-id="'+esc(b.id)+'" '+(open?'open':'')+'><summary><div class="ticket-head"><div class="ticket-number">'+esc(b.id)+' · '+esc(b.date)+' · '+esc(b.book||'—')+'</div><h3>'+esc(b.group)+' · '+esc(b.type||'Parlay')+' · '+legTotal+' legs</h3><div class="ticket-summary-status"><strong>'+done+'/'+legTotal+' resolved</strong> · '+esc(state)+'</div>'+progressMarkup(p)+'</div><div class="ticket-money"><b class="open-summary-payout">'+fmt(b.potential)+'</b><br><small>Quoted return</small><br><small>'+fmt(b.wager)+' stake · '+odd(b.odds)+'</small></div></summary><div class="ticket-info"><div><small>Final odds</small><b>'+odd(b.odds)+'</b></div><div><small>Profit boost</small><b>'+pct(b.boost)+'</b></div><div><small>Potential net</small><b>'+fmt(b.potential===null?null:b.potential-b.wager)+'</b></div></div><button type="button" data-edit-bet="'+esc(b.id)+'" style="margin-top:10px">Update ticket result</button>'+(b.notes?'<p class="notice">'+esc(b.notes)+'</p>':'')+'<h4 class="selection-heading">Individual leg results</h4>'+selections.map(legRow).join('')+'</details>';
+ }).join('')||'<div class="panel empty"><h3>'+(!total?'No open tickets':'No matching tickets')+'</h3><p class="muted">'+(!total?'Open tickets will appear here immediately after import or manual entry.':'Try another search or clear your filters.')+'</p></div>';
+}
+function render(){if(!data)return;const active=Number($('period').value!=='all')+Number($('group').value!=='all');$('filterCount').textContent=active?'· '+active+' active':'';const {bets,legs}=subset(),m=aggregate(bets,legs);$('scope').textContent=bets.length+' records';renderOpen(bets,legs);$('kpis').innerHTML=card('Net profit',fmt(m.p),'Settled tickets only',m.p>=0?'positive':'negative')+card('Settled ROI',pct(m.roi),fmt(m.w)+' settled wagered',m.roi===null?'':m.roi>=0?'positive':'negative')+card('Ticket win rate',pct(m.br),m.bw+' won · '+m.bl+' lost')+card('Leg win rate',pct(m.lr),m.lw+' won · '+m.ll+' lost');
  $('exposure').innerHTML=card('Open wagers',fmt(m.exposure),m.open+' open tickets','pending')+card('Open potential return',fmt(m.potential),'Not realized')+card('Pending legs',m.openLegs,'Selections unsettled')+card('Settled returns',fmt(m.r),m.voids+' void tickets excluded');
  $('league').innerHTML=bars(legs,'league');$('market').innerHTML=bars(legs,'market');
  const days=[...new Set(bets.filter(settled).map(b=>b.date))].sort().slice(-30),ps=days.map(day=>sum(bets.filter(b=>b.date===day),profit)),max=Math.max(1,...ps.map(Math.abs));$('trend').innerHTML=days.length?days.map((day,i)=>'<div class="trend-col"><b>'+fmt(ps[i])+'</b><div class="trend-bar" style="height:'+Math.max(3,Math.abs(ps[i])/max*100)+'px;background:'+(ps[i]<0?'var(--red)':'var(--green)')+'"></div>'+esc(day.slice(5))+'</div>').join(''):'<p class="muted">No settled tickets in this period.</p>';
@@ -166,7 +246,7 @@ $('signin').addEventListener('click',async()=>{try{await signInWithPopup(auth,ne
 $('logout').addEventListener('click',()=>signOut(auth).catch(e=>showMessage(e.message,true)));
 $('backup').addEventListener('click',()=>{if(!data)return;const url=URL.createObjectURL(new Blob([JSON.stringify({bets:data.bets,legs:data.legs,name:data.name},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='sports-performance-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-current',String(b===btn));$(b.dataset.tab).hidden=b!==btn;});}));
-['period','group','ticketStatus','legStatus','legLeague'].forEach(id=>$(id).addEventListener('change',render));['ticketSearch','legSearch'].forEach(id=>$(id).addEventListener('input',render));
+['period','group','ticketStatus','legStatus','legLeague','openSort'].forEach(id=>$(id).addEventListener('change',render));['ticketSearch','legSearch','openSearch'].forEach(id=>$(id).addEventListener('input',render));
 // Manual entry uses the same private, revision-checked write path as imports.
 let manualRev=0,manualOwner=null,manualSaving=false;
 const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
@@ -198,7 +278,7 @@ document.addEventListener('click',e=>{const btn=e.target.closest('[data-edit-bet
 $('cancelEdit').onclick=()=>$('editDialog').close();
 $('editForm').addEventListener('submit',async e=>{e.preventDefault();if(!editing||!data)return;const {isBet,id,rev}=editing;const next={bets:data.bets.map(x=>({...x})),legs:data.legs.map(x=>({...x})),name:data.name,imported:data.imported};const r=(isBet?next.bets:next.legs).find(x=>x.id===id),st=$('editStatus').value;if(!r)return;if(isBet){r.status=st;r.returned=st==='Open'?null:num($('editReturn').value);if(st!=='Open'&&(r.returned===null||r.returned<0)){$('editError').textContent='Enter the actual return, including $0 for a loss.';return;}}else{r.result=st;r.score1=num($('score1').value);r.score2=num($('score2').value);}try{$('saveEdit').disabled=true;await writeData(next,rev);$('editDialog').close();showMessage('Result saved and synchronized.');}catch(err){$('editError').textContent=err.message;}finally{$('saveEdit').disabled=false;}});
 try{await setPersistence(auth,browserSessionPersistence);}catch(e){showMessage('Session storage unavailable; sign in again when needed.',true);}
-onAuthStateChanged(auth,user=>{setDisclosure(menuButton,accountPanel,false);setDisclosure(filterButton,filterPanel,false);$('filterChevron').textContent='⌄';unsubscribe?.();unsubscribe=null;cloudRef=null;revision=0;access(false);$('signin').hidden=!!user;$('logout').hidden=!user;if(!user){showEmpty('Sign in to your dashboard','Only the authorized owner can access the private records.');$('source').textContent='Private dashboard';showMessage('Sign in to access your synchronized records.');return;}showEmpty('Loading private records','Checking database access…');$('source').textContent='Checking account access';cloudRef=doc(db,'users',user.uid,'dashboard','current');unsubscribe=onSnapshot(cloudRef,snap=>{revision=snap.exists()?snap.data().revision:0;access(true);if(!snap.exists()){showEmpty('Import your tracker','Choose an Excel workbook or JSON import to initialize your private cloud records.',true);$('source').textContent='Connected · No records yet';showMessage('Signed in and ready to import.');return;}data=snap.data();install();showMessage(snap.metadata.hasPendingWrites?'Synchronizing…':'Cloud records synchronized.');},err=>{access(false);showEmpty('Access unavailable','This account cannot access the dashboard database.');showMessage(err.message,true);});});
+onAuthStateChanged(auth,user=>{setDisclosure(menuButton,accountPanel,false);setDisclosure(filterButton,filterPanel,false);$('filterChevron').textContent='⌄';unsubscribe?.();unsubscribe=null;cloudRef=null;revision=0;access(false);$('signin').hidden=!!user;$('logout').hidden=!user;if(!user){showEmpty('Sign in to your dashboard','Only the authorized owner can access the private records.');$('source').textContent='Private dashboard';showMessage('Sign in to access your synchronized records.');return;}showEmpty('Loading private records','Checking database access…');$('source').textContent='Checking account access';cloudRef=doc(db,'users',user.uid,'dashboard','current');unsubscribe=onSnapshot(cloudRef,{includeMetadataChanges:true},snap=>{revision=snap.exists()?snap.data().revision:0;access(true);if(!snap.exists()){showEmpty('Import your tracker','Choose an Excel workbook or JSON import to initialize your private cloud records.',true);$('source').textContent='Connected · No records yet';showMessage('Signed in and ready to import.');return;}data=snap.data();install();const stamp=data.updatedAt?.toDate?.();$('openSync').textContent=snap.metadata.hasPendingWrites?'Synchronizing records…':snap.metadata.fromCache?'Cached records · offline':stamp?'Records updated '+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'}).format(stamp):'Cloud records synchronized';showMessage(snap.metadata.hasPendingWrites?'Synchronizing…':'Cloud records synchronized.');},err=>{access(false);showEmpty('Access unavailable','This account cannot access the dashboard database.');showMessage(err.message,true);});});
 </script>
 </body></html>
 
